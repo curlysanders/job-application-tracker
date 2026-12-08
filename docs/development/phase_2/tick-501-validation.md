@@ -264,6 +264,24 @@ and 18.3 MiB. This leaves roughly 2.0 GiB of a 4 GiB host in this measured
 stack. This is a real adapter/corpus validation result, not a substitute for
 the separate private NAS health, swap, and OOM admission evidence.
 
+### Weight-preserving startup loader
+
+The sidecar loads the same pinned GLiNER2.5 Multi checkpoint on PyTorch's meta
+device and assigns the checkpoint tensors without first allocating a second
+CPU copy. The Docker build verifies the checkpoint SHA-256, and the loader
+checks the dependency versions, checkpoint tensor metadata and expected
+non-persistent buffer layout before reconstructing those buffers. Unexpected
+layout or dependency changes stop startup rather than silently changing the
+model. This model-specific loader uses GLiNER2 2.1 internals because that
+version does not expose a public low-memory loading option.
+
+The local comparison against the previously released image found identical
+values for all 334 state tensors and all three buffers, and identical results
+for every case in the sanitized 24-case corpus. Cgroup cache accounting varies
+with the host's page cache; local memory measurements do not establish NAS
+headroom. The published image and its exact model revision still require the
+private NAS admission procedure before live extraction is enabled.
+
 ## Automated checks
 
 ```bash

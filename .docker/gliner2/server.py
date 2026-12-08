@@ -5,7 +5,7 @@ import os
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from gliner2 import AutoExtractor
+from model_loader import load_model
 
 
 MAX_TEXT_CHARACTERS = 100_000
@@ -23,7 +23,7 @@ LABELS = {
 }
 
 
-MODEL = AutoExtractor.from_pretrained(MODEL_PATH, map_location="cpu")
+MODEL = load_model(MODEL_PATH)
 
 
 class Handler(BaseHTTPRequestHandler):

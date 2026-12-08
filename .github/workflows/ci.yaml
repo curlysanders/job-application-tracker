@@ -109,3 +109,38 @@ jobs:
           flags: tests
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  gliner-loader:
+    name: GLiNER loader parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare exact model state and sanitized corpus outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          image='ghcr.io/curlysanders/job-application-tracker-gliner@sha256:553f150ffa5488fd96675856c44bd80a01924f6d33e825234fc7bd9e4cba3fd4'
+          docker pull "$image"
+          docker build --build-arg "SOURCE_REVISION=$GITHUB_SHA" -f .docker/gliner2/Dockerfile -t gliner-loader-ci:local .
+          args=(--rm --network none --read-only --tmpfs /tmp
+            --memory 2621440000 --memory-swap 2621440000
+            --env OMP_NUM_THREADS=1 --env MKL_NUM_THREADS=1 --env OPENBLAS_NUM_THREADS=1
+            --env PYTHONPATH=/opt/gliner
+            --mount "type=bind,src=$PWD/.docker/gliner2/tests/test_model_loader.py,dst=/opt/gliner/test_model_loader.py,readonly"
+            --mount "type=bind,src=$PWD/.docker/gliner2/tests/model_parity.py,dst=/opt/gliner/model_parity.py,readonly"
+            --mount "type=bind,src=$PWD/resources/ai/vacancy-corpus.json,dst=/opt/gliner/corpus.json,readonly"
+            --entrypoint python)
+          docker run "${args[@]}" gliner-loader-ci:local /opt/gliner/test_model_loader.py
+          docker run "${args[@]}" "$image" /opt/gliner/model_parity.py standard /opt/gliner/corpus.json > "$RUNNER_TEMP/gliner-standard.json"
+          docker run "${args[@]}" gliner-loader-ci:local /opt/gliner/model_parity.py optimized /opt/gliner/corpus.json > "$RUNNER_TEMP/gliner-optimized.json"
+          python3 - "$RUNNER_TEMP/gliner-standard.json" "$RUNNER_TEMP/gliner-optimized.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as standard, open(sys.argv[2]) as optimized:
+              expected, actual = json.load(standard), json.load(optimized)
+          if expected != actual or expected.get('cases') != 24:
+              raise SystemExit('GLiNER model state or corpus outputs differ')
+          print('GLiNER state, buffers, and all 24 corpus outputs match')
+          PY
