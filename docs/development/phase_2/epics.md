@@ -13,6 +13,8 @@
     - Idempotent, tenant-owned analysis request and result records processed
       through the existing transactional outbox. Durable events carry IDs and
       fingerprints only.
+    - A safe, documented upgrade path for existing development databases,
+      including reconciliation of conflicting migration history.
 
 ## Epic 6: Vacancy Extraction & Candidate Fit
 - **Goal**: Help users turn pasted vacancy text into a reviewable authoring
@@ -22,6 +24,9 @@
       salary, dates, work mode, text blocks, and standardized tech-stack tags.
     - An editable review flow that pre-fills the existing vacancy form without
       creating or modifying a vacancy until the user submits that form.
+    - Reliable handling of salary periods, negation, and employer/recruiter
+      attribution, with clear review labels and regression coverage for Dutch
+      and English vacancies.
     - Deterministic salary fit plus an explainable resume-fit report with
       strengths, gaps, and source evidence.
     - A per-run, explicit consent flow for paid Gemini 2.5 Flash-Lite resume

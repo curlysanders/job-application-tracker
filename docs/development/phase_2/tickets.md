@@ -51,6 +51,10 @@
 
 # Sprint 6: Vacancy Extraction & Candidate Fit
 
+**Next in line:** Complete TICK-604 through TICK-609 in the order listed below
+before starting TICK-602 and TICK-603. The identifiers preserve the existing
+ticket numbering; their numerical order does not determine priority.
+
 ## TICK-601: Evidence-Backed Vacancy Extraction Review
 - **Epic**: Epic 6 (Vacancy Extraction & Candidate Fit)
 - **Dependencies**: TICK-502
@@ -71,6 +75,112 @@
     - [x] After NAS admission and activation, exercise an authenticated
       synthetic extraction through review and verify the review response.
 - **Validation**: [Vacancy extraction review and check commands](tick-601-validation.md).
+
+---
+
+## TICK-604: Preserve Salary Period and Parse Common Formats
+- **Epic**: Epic 6 (Vacancy Extraction & Candidate Fit)
+- **Dependencies**: TICK-601
+- **Scope**:
+    - Interpret salary period and currency before proposing values for the
+      gross monthly salary fields; do not treat annual or hourly amounts as
+      monthly amounts. Convert only where the basis is sufficiently explicit.
+    - Handle common Dutch and English thousands separators, range separators,
+      and decimal formats without confusing them.
+- **Acceptance Criteria**:
+    - [ ] Annual `€ 72000 to € 90000` and hourly `€ 60 tot € 80` are not
+      copied unchanged to monthly salary fields; unclear conversions are
+      omitted or clearly require user input.
+    - [ ] Monthly `€4,800–€6,200`, `€ 4.500 tot € 6.000`, and
+      `€ 4500 tot € 6000` produce correctly interpreted proposals.
+    - [ ] Review-to-draft tests verify the destination units and amounts,
+      including ambiguous formats and currencies.
+
+---
+
+## TICK-605: Respect Negation and Conflicting Evidence
+- **Epic**: Epic 6 (Vacancy Extraction & Candidate Fit)
+- **Dependencies**: TICK-601
+- **Scope**:
+    - Account for negation and competing statements when proposing work mode
+      and contract type. Prefer no proposal over a contradicted value.
+- **Acceptance Criteria**:
+    - [ ] `not remote; work onsite` does not propose REMOTE, and a Dutch
+      statement of `geen vast dienstverband` does not propose PERMANENT.
+    - [ ] Dutch and English regression cases cover positive, negated, and
+      conflicting statements and check the values offered for review.
+
+---
+
+## TICK-606: Distinguish Employers, Agencies, and Recruiter Contacts
+- **Epic**: Epic 6 (Vacancy Extraction & Candidate Fit)
+- **Dependencies**: TICK-601
+- **Scope**:
+    - Distinguish a hiring company, recruitment agency, and individual contact
+      when each is named in vacancy text; leave uncertain relationships unset.
+    - Preserve explicit user control over matching or creating records.
+- **Acceptance Criteria**:
+    - [ ] A named recruiter person is not offered as a recruiter agency solely
+      because the text calls them a recruiter.
+    - [ ] In a vacancy where an agency recruits for a named client, the agency
+      is not offered as the employer merely because it appears in the text.
+    - [ ] Dutch and English examples cover direct employers, agency/client
+      relationships, and ambiguous cases through review and draft creation.
+
+---
+
+## TICK-607: Improve Extraction Coverage and Candidate Selection
+- **Epic**: Epic 6 (Vacancy Extraction & Candidate Fit)
+- **Dependencies**: TICK-601
+- **Scope**:
+    - Investigate missing application dates, source URLs, and known technology
+      suggestions, separating unsupported fields or catalogue entries from
+      extraction and filtering failures.
+    - Improve preservation of title qualifiers and selection of useful
+      locations when both city and country are present.
+- **Acceptance Criteria**:
+    - [ ] Regression cases cover explicit deadlines, application URLs, known
+      technologies, role seniority, and city/country alternatives in Dutch and
+      English; supported values are grounded and reach the appropriate field.
+    - [ ] Unsupported fields or technology names are documented or clearly
+      communicated rather than silently treated as successfully extracted.
+
+---
+
+## TICK-608: Clarify Extraction Review Labels and Confidence
+- **Epic**: Epic 6 (Vacancy Extraction & Candidate Fit)
+- **Dependencies**: TICK-604, TICK-605, TICK-606
+- **Scope**:
+    - Align review labels and salary units with the destination vacancy form.
+    - Review how model and deterministic confidence are presented so a match
+      is not misleadingly presented as certainty about its interpretation.
+- **Acceptance Criteria**:
+    - [ ] Salary labels explicitly state gross monthly units, and currency has
+      a readable label rather than `Currencycode`.
+    - [ ] Confidence and source evidence are understandable for model and
+      rule-derived suggestions; contradictory or uncertain values are not
+      presented as established facts.
+    - [ ] Review remains keyboard accessible and copying proposals remains an
+      explicit action.
+
+---
+
+## TICK-609: Reconcile Existing Development Database Migrations
+- **Epic**: Epic 5 (AI Foundation & Safe Local Inference)
+- **Dependencies**: TICK-502
+- **Scope**:
+    - Investigate why an existing local `cache_items` table can coexist with
+      an unrecorded `Version20261012140000` migration.
+    - Document and validate a safe reconciliation and upgrade procedure that
+      preserves existing data and checks actual schema compatibility.
+- **Acceptance Criteria**:
+    - [ ] An existing compatible table and migration-history mismatch can be
+      diagnosed and reconciled without dropping or overwriting user data.
+    - [ ] Incompatible schemas are reported for explicit resolution rather
+      than silently marked migrated.
+    - [ ] A representative existing development database can reach the
+      current migration state and submit an extraction without a missing-table
+      error; the upgrade path is documented.
 
 ---
 
