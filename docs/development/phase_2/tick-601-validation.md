@@ -8,6 +8,8 @@ Completed output is reviewable only by its owner. A proposal can be selected onl
 
 Selected values are stored as a tenant-owned encrypted authoring draft for seven days. The pasted source is included as full vacancy text. The draft is deleted only after the existing new-vacancy form successfully creates a vacancy; the daily `app:ai:purge-expired-analysis` command removes expired analysis data and authoring drafts.
 
+An authenticated synthetic extraction was completed on the admitted deployment; its review showed sensible proposals.
+
 ## Automated checks
 
 ```bash
