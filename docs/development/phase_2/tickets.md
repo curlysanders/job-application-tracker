@@ -69,8 +69,12 @@ ticket numbering; their numerical order does not determine priority.
 - **Acceptance Criteria**:
     - [x] Analysis never creates or changes a vacancy before the user submits
       the existing vacancy form.
-    - [x] Unsupported enum values, ungrounded values, and uncertain fields are
-      rejected or left empty.
+    - [x] Unsupported enum values, ungrounded excerpts, and proposals below the
+      configured confidence threshold are rejected or left empty.
+    - [ ] Semantically uncertain or contradicted values are not offered as
+      reliable proposals; address the observed cases in TICK-604 through
+      TICK-608. A confidence threshold and a source excerpt alone do not
+      establish that a value is interpreted correctly.
     - [x] Users can see the source excerpt for every accepted proposal.
     - [x] After NAS admission and activation, exercise an authenticated
       synthetic extraction through review and verify the review response.
@@ -186,12 +190,15 @@ ticket numbering; their numerical order does not determine priority.
 
 ## TICK-602: Resume Text Extraction & Transparent Candidate Fit
 - **Epic**: Epic 6 (Vacancy Extraction & Candidate Fit)
-- **Dependencies**: TICK-502
+- **Dependencies**: TICK-502, TICK-604
 - **Scope**:
     - Extract text deterministically from validated active PDF and DOCX resumes
       through Flysystem without placing file paths or contents in events.
     - Calculate salary fit using existing user preference rules and produce an
       explainable resume-fit report with strengths, gaps, and evidence.
+    - Calculate salary fit only from a reliable gross monthly salary basis;
+      represent missing, ambiguous, or unconfirmed units as unavailable until
+      the user supplies or confirms a usable value.
     - Offer Gemini 2.5 Flash-Lite only after a user confirms each run; show the
       provider, model, data sent, and estimated cost before submission.
 - **Acceptance Criteria**:
@@ -200,22 +207,31 @@ ticket numbering; their numerical order does not determine priority.
     - [ ] Cloud analysis is impossible without the per-run consent action.
     - [ ] Resume-fit reports expose evidence and freshness rather than a single
       opaque score.
+    - [ ] Annual, hourly, ambiguous, and missing salary amounts cannot produce
+      a misleading monthly salary-fit result; user-confirmed monthly values can
+      be evaluated using the existing preference rules.
 
 ---
 
 ## TICK-603: Fit Results in Vacancy Detail & Dashboard
 - **Epic**: Epic 6 (Vacancy Extraction & Candidate Fit)
-- **Dependencies**: TICK-601, TICK-602
+- **Dependencies**: TICK-601, TICK-602, TICK-604, TICK-608
 - **Scope**:
     - Display extraction provenance and current salary/resume fit reports on
       vacancy detail pages.
     - Add dashboard filters and compact status indicators for salary and resume
       fit, including pending, unavailable, and stale states.
+    - Make extraction provenance clear enough to distinguish a suggestion from
+      a value the user reviewed or edited where that provenance is available;
+      do not imply unrecorded confirmation or certainty.
 - **Acceptance Criteria**:
     - [ ] Dashboard and vacancy-detail UI remain responsive and accessible at
       the supported Phase 1 viewport widths.
     - [ ] Filters and indicators distinguish unavailable data from a negative
       match.
+    - [ ] Salary fit with missing or ambiguous units is shown as unavailable,
+      and extraction provenance does not imply user confirmation that was not
+      recorded.
 
 ---
 
