@@ -198,15 +198,15 @@ the template adapter is operational, but does not meet the required 0.90 raw
 F1 admission gate. The remaining 22 cases were intentionally not run, and
 NuExtract 2.0 2B is not approved for local extraction on this hardware.
 
-### GLiNER2.5 Multi result (candidate; integration required)
+### Initial GLiNER2.5 Multi candidate evaluation
 
 The next candidate was `fastino/gliner2.5-multi-v1`: an Apache-2.0,
 multilingual, 287M-parameter encoder designed for boundary extraction. It was
 selected over Liquid AI's similarly small LFM2 Extract because the latter's
 official supported-language list does not include Dutch. Unlike the preceding
 candidates, GLiNER2 is not an Ollama generative model: it needs a separate
-CPU-only Python/PyTorch runtime and a provider adapter, neither of which has
-been added to the application.
+CPU-only Python/PyTorch runtime and a provider adapter. These were added after
+the initial candidate evaluation below.
 
 The complete 24-case Dutch/English corpus was run in a disposable Python 3.12
 container constrained to 2.441 GiB and 1.5 CPUs. It used GLiNER2's typed entity
@@ -224,9 +224,9 @@ leaving approximately 1.49 GiB of a 4 GiB NAS for the host: the requested
 1.4 GiB reserve passes, but only narrowly. Keeping the otherwise unused Ollama
 container running consumes another 27.5 MiB and still leaves about 1.46 GiB.
 The corpus score also only clears the 0.90 gate by 0.0007. Therefore GLiNER2.5 Multi is the first viable
-technical candidate, not a production approval: any adoption must add a
-supervised, bounded Python sidecar and repeat the corpus evaluation through the
-real provider, retaining source spans/confidence for review.
+technical candidate at that stage, before adding a supervised, bounded Python
+sidecar and repeating the corpus evaluation through the real provider while
+retaining source spans and confidence for review.
 
 ### GLiNER2.5 Multi real-sidecar admission procedure
 
@@ -248,11 +248,13 @@ and EUR salary fields only from literal source evidence, and renders the
 verified range as escaped highlighted context during review. The app rejects
 malformed sidecar responses without placing vacancy text in an exception.
 
-Admission requires all 24 responses to validate, raw F1 of at least 0.90, no
-container restart or OOM, GLiNER memory at or below 2.441 GiB, and enough
-combined host headroom to retain at least 1.4 GiB on the NAS. Capture the
-sidecar and app/worker/database Docker memory samples for the complete real
-provider run; leave `AI_GLINER_PROVIDER_ENABLED=0` if any condition fails.
+NAS admission required two 24-case runs with every response valid, raw and
+critical-field F1 of at least 0.90, no unexpected container restart or OOM, GLiNER memory
+at or below 2.441 GiB, and at least 1 GiB estimated host memory headroom. It
+also checked application, gateway and worker health, bounded compressed swap
+activity, and no disk-swap I/O. Capture resource and health samples throughout
+each run; leave `AI_GLINER_PROVIDER_ENABLED=0` if admission fails. These are
+host-specific gates and must be reassessed for a different deployment.
 
 The implemented real-provider development-host run validated all 24 cases with
 0.9189 precision, 0.9189 recall, and 0.9189 raw F1; critical-field F1 was
@@ -279,8 +281,28 @@ The local comparison against the previously released image found identical
 values for all 334 state tensors and all three buffers, and identical results
 for every case in the sanitized 24-case corpus. Cgroup cache accounting varies
 with the host's page cache; local memory measurements do not establish NAS
-headroom. The published image and its exact model revision still require the
-private NAS admission procedure before live extraction is enabled.
+headroom. The published image and its exact model revision subsequently passed
+the NAS admission described below.
+
+### NAS validation and VPS sizing
+
+The optimized, weight-preserving image and its matching application image passed
+NAS admission on a 4 GiB-class host. Both full 24-case runs had 24 valid
+responses, raw F1 of 0.9189 and critical-field F1 of 0.9252. The monitored
+runs met the 1 GiB estimated-memory floor and the configured swap, OOM, restart
+and service-health checks. After activation, an authenticated synthetic
+extraction completed and showed sensible review proposals. A separate short
+inference check with other services running also completed without a restart or
+OOM. These results describe the tested workload, not a general capacity limit.
+
+For a comfortable starting point on a VPS running the application, database,
+and this CPU-only sidecar together, provision **4 x86-64 vCPUs and 8 GiB
+RAM**, with at least **40 GiB of SSD storage** and additional space for
+backups and retained images. A GPU is not required. A 4 GiB host can run the
+measured workload, but has less room for memory variation and other services.
+The VPS recommendation is an estimate, not a benchmark: CPU speed, concurrency,
+page-cache accounting, disk usage and other workloads vary. Repeat the corpus
+and resource checks on the target host before enabling the provider.
 
 ## Automated checks
 

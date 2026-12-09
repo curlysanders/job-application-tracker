@@ -21,9 +21,9 @@
     - [x] A development-host GLiNER run validates all 24 corpus responses and
       meets the documented extraction accuracy thresholds.
     - [x] CI uses fakes or recorded responses and makes no real provider calls.
-    - [ ] Before enabling GLiNER on the NAS, validate all corpus responses and
+    - [x] Before enabling GLiNER on the NAS, validate all corpus responses and
       meet the accuracy thresholds in two runs with the exact deployment images.
-    - [ ] Before enabling GLiNER on the NAS, verify host memory headroom, swap,
+    - [x] Before enabling GLiNER on the NAS, verify host memory headroom, swap,
       OOM and restart behavior, and gateway, application, and worker health
       throughout the admission benchmark.
 - **Validation**: [Provider boundary, corpus gate, and check commands](tick-501-validation.md).
@@ -68,7 +68,7 @@
     - [x] Unsupported enum values, ungrounded values, and uncertain fields are
       rejected or left empty.
     - [x] Users can see the source excerpt for every accepted proposal.
-    - [ ] After NAS admission and activation, exercise an authenticated
+    - [x] After NAS admission and activation, exercise an authenticated
       synthetic extraction through review and verify the review response.
 - **Validation**: [Vacancy extraction review and check commands](tick-601-validation.md).
 
